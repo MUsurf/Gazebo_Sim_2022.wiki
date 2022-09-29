@@ -1,0 +1,1 @@
+This tutorial is useful for anyone who already has Ubuntu 20.04 
