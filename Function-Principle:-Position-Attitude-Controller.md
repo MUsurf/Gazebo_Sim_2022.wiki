@@ -1,1 +1,2 @@
-Here is text
+The purpose of the position and attitude control node is to issue thrust and torque vector commands which, if applied correctly by the thrust allocator node, will tend to bring the vehicle to the preset "desired" attitude and position. To do this, the controller node receives position data from Gazebo on the "/jelly/pose_gt" topic under the "Odometry" message type. Attitude data is received from the "/jelly/imu" topic under the "Imu" message type. Command force/torque vectors are sent in the "/jelly/controller/command_wrench" topic with "WrenchStamped" as the message type- "wrench" refers in this context to the combination of two 1x3 vectors representing force and torque.
+
