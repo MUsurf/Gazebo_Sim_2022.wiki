@@ -10,10 +10,13 @@ As of 10/04/2022, the controller node in the develop branch hosts five services,
 
 The next section of this entry will walk through the code as a computer would encounter it. To follow along, please refer to the #%$1 marks in the feature-NACrum branch.
 
-### Import and Setup - #%$#1
+## Import and Setup - #%$#1
 custom_controller_stab starts as all Python3 ROS nodes do with the
 #!/usr/bin/env python3
 line. The standard rospy library, as well as numpy are imported. Additionally, necessary messages and services are imported. Finally, we initialize the node itself with the rospy.init_node command (without this command, roscore would not know that your node was running and would not be able to interact with it). An update_rate of 50Hz is selected and a rospy.Rate object is created with update_rate.
-### Controller Class Creation - #%$#2
+## Controller Class Creation - #%$#2
 Our next marker occurs at the bottom of the page, as this is where Python will look for the next command it should perform. Python will initially skip down to this location because the entirety of this node's functionality is stored in the PositionAttitudeController class. To use this class, we first must create an object of the class, which is done with the node variable name. Upon class initialization, the class's __init__ function is run, which will be covered in the next section. We then start a while loop which repeatedly calls the difference equation method that is at the heart of the Controller node. Notice also the rate.sleep() command. rate.sleep() is a method of the Rospy rate object we created upon node initialization. This command acts as time.sleep for the duration specified in the rate initialization: however, asynchronous ROS tasks like subscriber data input/processing and services can run during the downtime. Thus, the difference equations run every 1/50th of a second, and the rate.sleep command ensures that they have new data upon every iteration.
-### Controller Class Init Function - #%$#3
+## Controller Class Init Function - #%$#3
+### Gains, Subscribers, Services - #%$#3.1
+Discrete PID controllers require a proportional, integral, and derivative gain, as well as a filter coefficient and update_time. Additionally, the quaternion-based attitude controller we use also requires two proportional gains- one for quaternion values and one for angular velocity  (don't worry, these will be explained in the next section). These variables are utilized by self.int_diff_eqs, and thus must be initialized first. Next, position controller difference equations are initialized (explained in section 3.2). After diff eq initialization, we create a single ROS publisher object and two ROS subscriber objects. The publisher, self.wrench publisher, publishes desired force in the inertial frame, and publishes torque in the body frame. self.pose_subscriber retrieves the current position of Jelly from Gazebo, and self.quaternion_subscriber retrieves the current attitude of Jelly, also from Gazebo. (Given that these subscribers don't activate until after the first iteration through the difference equations, they will be explained later in this article).
+### int_diff_eqs and first_int_diff_eqs - #%$#3.2
