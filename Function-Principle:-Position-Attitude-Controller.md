@@ -1,2 +1,9 @@
 The purpose of the position and attitude control node is to issue thrust and torque vector commands which, if applied correctly by the thrust allocator node, will tend to bring the vehicle to the preset "desired" attitude and position. To do this, the controller node receives position data from Gazebo on the "/jelly/pose_gt" topic under the "Odometry" message type. Attitude data is received from the "/jelly/imu" topic under the "Imu" message type. Command force/torque vectors are sent in the "/jelly/controller/command_wrench" topic with "WrenchStamped" as the message type- "wrench" refers in this context to the combination of two 1x3 vectors representing force and torque.
 
+As of 10/04/2022, the controller node in the develop branch hosts five services, which can be called by the main function to control the behavior of the controller. Those services are:
+
+* "set_controller_state" - Takes a boolean input and only iterates through the difference equations if self.controller_state is True. Otherwise, output wrench is set to zero.
+* "set_command_position" - Takes 1x3 numpy array input of position in meters and allows main to dynamically choose desired vehicle position.
+* "set_command_attitude" - Takes 1x4 numpy array input of quaternions and allows main to dynamically (while controller is running) choose desired vehicle attitude.
+* "set_attitude_gains" - Enables dynamic control of the quaternion and angular velocity gains within the attitude controller. Input is a 1x2 numpy array.
+* "set_position_gains" - Enables dynamic control of the proportional, integral, derivative, and filter gains of the proportional controller.
